@@ -1,72 +1,58 @@
-local Players    = game:GetService("Players")
-local RunService = game:GetService("RunService")
+-- LocalScript. Hides tagged parts that are far from the player.
+-- Tag anything you want managed with "Cullable" (Tag Editor, or CollectionService in a script).
+-- For whole-map streaming, turn on Workspace.StreamingEnabled instead, this is for extra stuff
+-- like decorations that you want gone sooner.
+local Players = game:GetService("Players")
+local CollectionService = game:GetService("CollectionService")
 
-local player = Players.LocalPlayer
-
--- CONFIG - Adjust these to your liking
 local CONFIG = {
-	RenderDistance  = 300,  -- Parts beyond this are hidden
-	CheckInterval   = 0.5,  -- Seconds between distance checks
-	FadeEnabled     = true, -- Smoothly fade parts in/out instead of popping
-	FadeTime        = 0.3,  -- Seconds to fade in/out
+	Distance = 300,
+	Every = 0.5, -- seconds between checks
+	Tag = "Cullable",
 }
 
--- INTERNALS
--- Collect all parts in the workspace that should be managed
-local function getManagedParts()
-	local parts = {}
-	for _, obj in ipairs(workspace:GetDescendants()) do
-		if obj:IsA("BasePart") then
-			-- Skip character parts
-			local isCharacter = false
-			for _, p in ipairs(Players:GetPlayers()) do
-				if p.Character and obj:IsDescendantOf(p.Character) then
-					isCharacter = true
-					break
-				end
-			end
-			if not isCharacter then
-				table.insert(parts, obj)
-			end
-		end
-	end
-	return parts
-end
+local player = Players.LocalPlayer
+local parts = {}
 
-local function setVisibility(part, visible)
-	if CONFIG.FadeEnabled then
-		-- Tween transparency
-		local target = visible and 0 or 1
-		if math.abs(part.Transparency - target) < 0.01 then return end
-		part.Transparency = target
-	else
-		part.LocalTransparencyModifier = visible and 0 or 1
+local function add(inst)
+	if inst:IsA("BasePart") then
+		parts[inst] = true
+	end
+	for _, d in inst:GetDescendants() do
+		if d:IsA("BasePart") then
+			parts[d] = true
+		end
 	end
 end
 
--- MAIN LOOP
-local elapsed = 0
+local function remove(inst)
+	parts[inst] = nil
+	for _, d in inst:GetDescendants() do
+		parts[d] = nil
+	end
+end
 
-RunService.Heartbeat:Connect(function(dt)
-	elapsed = elapsed + dt
-	if elapsed < CONFIG.CheckInterval then return end
-	elapsed = 0
+for _, inst in CollectionService:GetTagged(CONFIG.Tag) do
+	add(inst)
+end
+CollectionService:GetInstanceAddedSignal(CONFIG.Tag):Connect(add)
+CollectionService:GetInstanceRemovedSignal(CONFIG.Tag):Connect(remove)
 
-	local character = player.Character
-	if not character then return end
-	local root = character:FindFirstChild("HumanoidRootPart")
-	if not root then return end
+local maxSq = CONFIG.Distance * CONFIG.Distance
 
-	local playerPos = root.Position
-	local distSq    = CONFIG.RenderDistance * CONFIG.RenderDistance -- compare squared to avoid sqrt
-
-	for _, part in ipairs(getManagedParts()) do
-		if part and part.Parent then
-			local dx = part.Position.X - playerPos.X
-			local dy = part.Position.Y - playerPos.Y
-			local dz = part.Position.Z - playerPos.Z
-			local visible = (dx*dx + dy*dy + dz*dz) <= distSq
-			setVisibility(part, visible)
+while true do
+	task.wait(CONFIG.Every)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if root then
+		local here = root.Position
+		for part in parts do
+			if part.Parent then
+				local d = part.Position - here
+				-- LocalTransparencyModifier only changes what this player sees, the real Transparency is left alone
+				part.LocalTransparencyModifier = (d.X * d.X + d.Y * d.Y + d.Z * d.Z) > maxSq and 1 or 0
+			else
+				parts[part] = nil
+			end
 		end
 	end
-end)
+end

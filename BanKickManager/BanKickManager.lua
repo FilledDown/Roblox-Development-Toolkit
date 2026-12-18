@@ -1,177 +1,87 @@
+-- Uses Roblox's own ban API (Players:BanAsync), so bans work across every server in the game
+-- and catch alt accounts too. No DataStore needed.
 local Players = game:GetService("Players")
-local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local banStore = DataStoreService:GetDataStore("BanList_v1")
-
--- Add authorized UserIds here
 local AUTHORIZED = {
-	8599316688, -- replace with your UserId
+	[8599316688] = true, -- put your UserId here
 }
 
--- RemoteEvents (create these in ReplicatedStorage)
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local CommandEvent  = ReplicatedStorage:WaitForChild("CommandEvent")
+local CommandEvent = ReplicatedStorage:WaitForChild("CommandEvent")
 local ResponseEvent = ReplicatedStorage:WaitForChild("ResponseEvent")
 
--- Check if a player is authorized
-local function isAuthorized(player)
-	for _, id in ipairs(AUTHORIZED) do
-		if id == player.UserId then return true end
-	end
-	return false
+local UNITS = { m = 60, h = 3600, d = 86400 }
+
+local function reply(player, text)
+	ResponseEvent:FireClient(player, text)
 end
 
--- Find a player in the server by name 
 local function findPlayer(name)
-	local lower = name:lower()
-	for _, player in ipairs(Players:GetPlayers()) do
-		if player.Name:lower():find(lower, 1, true) then
-			return player
+	name = name:lower()
+	for _, p in Players:GetPlayers() do
+		if p.Name:lower():sub(1, #name) == name or p.DisplayName:lower():sub(1, #name) == name then
+			return p
 		end
 	end
-	return nil
 end
 
--- Check if a player is banned on join
-local function checkBan(player)
-	local success, data = pcall(function()
-		return banStore:GetAsync(tostring(player.UserId))
-	end)
-
-	if not success or not data then return end
-
-	-- Check if ban has expired
-	if data.Expiry and os.time() >= data.Expiry then
-		pcall(function() banStore:RemoveAsync(tostring(player.UserId)) end)
-		return
-	end
-
-	-- Still banned - kick them
-	local timeLeft = data.Expiry
-		and "Expires: " .. os.date("%Y-%m-%d %H:%M", data.Expiry)
-		or "Permanent"
-
-	player:Kick(string.format(
-		"\nYou are banned.\nReason: %s\n%s",
-		data.Reason or "No reason given",
-		timeLeft
-	))
+-- "30m", "2h", "7d" or "perm". returns seconds, -1 for forever
+local function parseTime(text)
+	if text:lower() == "perm" then return -1 end
+	local n, unit = text:lower():match("^(%d+)([mhd])$")
+	return n and tonumber(n) * UNITS[unit]
 end
 
--- /kick <user> <message>
-local function kickPlayer(sender, args)
-	local targetName = args[1]
-	local reason = table.concat(args, " ", 2) or "No reason given"
+local commands = {}
 
-	if not targetName then
-		ResponseEvent:FireClient(sender, "Usage: /kick <user> <reason>")
-		return
-	end
+function commands.kick(sender, args)
+	local target = args[1] and findPlayer(args[1])
+	if not target then return reply(sender, "Usage: /kick <player> <reason>") end
+	if target == sender then return reply(sender, "You can't kick yourself.") end
 
-	local target = findPlayer(targetName)
-	if not target then
-		ResponseEvent:FireClient(sender, "Player not found: " .. targetName)
-		return
-	end
-
-	if target == sender then
-		ResponseEvent:FireClient(sender, "You cannot kick yourself.")
-		return
-	end
-
-	target:Kick("\n👟 You were kicked.\nReason: " .. reason)
-	ResponseEvent:FireClient(sender, "Kicked " .. target.Name .. " — " .. reason)
+	local reason = table.concat(args, " ", 2)
+	target:Kick(reason ~= "" and reason or "Kicked by a moderator")
+	reply(sender, "Kicked " .. target.Name)
 end
 
--- /ban <user> <time> <message>
--- Time format: 1d, 2h, 30m, "perm" 
-local function banPlayer(sender, args)
-	local targetName = args[1]
-	local timeArg    = args[2]
-	local reason     = table.concat(args, " ", 3) or "No reason given"
+function commands.ban(sender, args)
+	local target = args[1] and findPlayer(args[1])
+	local duration = args[2] and parseTime(args[2])
+	if not target or not duration then return reply(sender, "Usage: /ban <player> <30m|2h|7d|perm> <reason>") end
+	if target == sender then return reply(sender, "You can't ban yourself.") end
 
-	if not targetName or not timeArg then
-		ResponseEvent:FireClient(sender, "Usage: /ban <user> <time> <reason>  |  Time: 1d / 2h / 30m / perm")
-		return
-	end
+	local reason = table.concat(args, " ", 3)
+	if reason == "" then reason = "Banned by a moderator" end
 
-	local target = findPlayer(targetName)
-	if not target then
-		ResponseEvent:FireClient(sender, "Player not found: " .. targetName)
-		return
-	end
-
-	if target == sender then
-		ResponseEvent:FireClient(sender, "You cannot ban yourself.")
-		return
-	end
-
-	-- Parse duration
-	local expiry = nil
-	if timeArg:lower() ~= "perm" then
-		local amount, unit = timeArg:match("^(%d+)([dhm])$")
-		if not amount then
-			ResponseEvent:FireClient(sender, "Invalid time format. Use: 1d / 2h / 30m / perm")
-			return
-		end
-		local seconds = tonumber(amount) * ({ d = 86400, h = 3600, m = 60 })[unit]
-		expiry = os.time() + seconds
-	end
-
-	-- Save ban to the datastore
-	local banData = { Reason = reason, Expiry = expiry, BannedBy = sender.Name }
-	local success, err = pcall(function()
-		banStore:SetAsync(tostring(target.UserId), banData)
-	end)
-
-	if not success then
-		ResponseEvent:FireClient(sender, "Failed to save ban: " .. tostring(err))
-		return
-	end
-
-	-- Kick them
-	local expiryText = expiry and os.date("%Y-%m-%d %H:%M", expiry) or "Permanent"
-	target:Kick(string.format(
-		"\nYou have been banned.\nReason: %s\nExpires: %s",
-		reason, expiryText
-	))
-
-	ResponseEvent:FireClient(sender, "Banned " .. target.Name .. " — " .. reason .. " (" .. expiryText .. ")")
+	local ok, err = pcall(Players.BanAsync, Players, {
+		UserIds = { target.UserId },
+		ApplyToUniverse = true,
+		Duration = duration,
+		DisplayReason = reason,
+		PrivateReason = "Banned by " .. sender.Name .. " (" .. sender.UserId .. ")",
+		ExcludeAltAccounts = false,
+	})
+	reply(sender, ok and ("Banned " .. target.Name .. (duration < 0 and " for good" or " for " .. args[2])) or ("Ban failed: " .. tostring(err)))
 end
 
--- /unban <userId>
-local function unbanPlayer(sender, args)
-	local userId = args[1]
-	if not userId then
-		ResponseEvent:FireClient(sender, "Usage: /unban <userId>")
-		return
-	end
+function commands.unban(sender, args)
+	local userId = tonumber(args[1])
+	if not userId then return reply(sender, "Usage: /unban <userId>") end
 
-	local success, err = pcall(function()
-		banStore:RemoveAsync(userId)
-	end)
-
-	if success then
-		ResponseEvent:FireClient(sender, "Unbanned UserId: " .. userId)
-	else
-		ResponseEvent:FireClient(sender, "Failed to unban: " .. tostring(err))
-	end
+	local ok, err = pcall(Players.UnbanAsync, Players, { UserIds = { userId }, ApplyToUniverse = true })
+	reply(sender, ok and ("Unbanned " .. userId) or ("Unban failed: " .. tostring(err)))
 end
 
--- Listen for commands fired from the client
+-- anything can come through a RemoteEvent, so check every argument before touching it
 CommandEvent.OnServerEvent:Connect(function(sender, command, args)
-	if not isAuthorized(sender) then
-		ResponseEvent:FireClient(sender, "You are not authorized to use this command.")
+	if not AUTHORIZED[sender.UserId] then
+		return reply(sender, "You can't use that command.")
+	end
+	if type(command) ~= "string" or not commands[command] or type(args) ~= "table" or #args > 50 then
 		return
 	end
-
-	if command == "kick" then
-		kickPlayer(sender, args)
-	elseif command == "ban" then
-		banPlayer(sender, args)
-	elseif command == "unban" then
-		unbanPlayer(sender, args)
+	for _, a in args do
+		if type(a) ~= "string" or #a > 200 then return end
 	end
+	commands[command](sender, args)
 end)
-
-Players.PlayerAdded:Connect(checkBan)

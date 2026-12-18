@@ -20,6 +20,15 @@ roblox-development-toolkit/
 │   ├── README.md
 │   └── ChatTags.lua
 |
+├── Checkpoints/
+│   ├── README.md
+│   └── Checkpoints.lua
+|
+├── DailyRewards/
+│   ├── README.md
+│   ├── DailyRewards.lua
+│   └── DailyRewardsClient.lua
+|
 ├── DashManager/
 │   ├── README.md
 │   └── DashManager.lua

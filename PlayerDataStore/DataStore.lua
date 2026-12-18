@@ -1,97 +1,113 @@
+-- ModuleScript in ServerScriptService. require() it from your other server scripts.
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 
--- v1 in the name lets you version up later without taking out old stores
--- Simply switch it out with v2 and a new datastore will load
-local store = DataStoreService:GetDataStore("PlayerData_v1")
+local store = DataStoreService:GetDataStore("PlayerData_v1") -- bump to v2 to start everyone fresh
 
--- Default values for new players
 local DEFAULT_DATA = {
-	Coins = 0, --Changable
-	Level = 1, --Changable
-	XP    = 0, --Changable
+	Coins = 0,
+	Level = 1,
+	XP = 0,
 }
 
--- Holds player data in memory while they're in game
 local cache = {}
+-- players whose load failed. we never save them, or the defaults would overwrite their real data
+local broken = {}
 
-local function loadData(player)
-	-- Fetch from DataStore
-	local success, saved = pcall(function()
-		return store:GetAsync(tostring(player.UserId)) -- UserId as string key
-	end)
+local function key(player)
+	return tostring(player.UserId)
+end
+
+local function load(player)
+	local saved
+	for attempt = 1, 3 do
+		local ok, result = pcall(store.GetAsync, store, key(player))
+		if ok then
+			saved = result or {}
+			break
+		end
+		warn("load failed for " .. player.Name .. " (try " .. attempt .. "): " .. tostring(result))
+		task.wait(attempt * 2)
+	end
+
+	if not saved then
+		broken[player] = true
+		player:Kick("Couldn't load your save, rejoin in a minute. Your data is safe.")
+		return
+	end
 
 	local data = {}
-
-	-- Use saved value if it exists. It if doesn't, fall back to default
-	for key, default in pairs(DEFAULT_DATA) do
-		data[key] = (success and saved and saved[key] ~= nil) and saved[key] or default
+	for k, default in DEFAULT_DATA do
+		data[k] = if saved[k] ~= nil then saved[k] else default
 	end
-
-	-- Store in cache so the rest of the game can access it
-	cache[player.UserId] = data
-	print("[DataStore] Loaded data for " .. player.Name)
+	cache[player] = data
 end
 
-local function saveData(player)
-	local data = cache[player.UserId]
-	if not data then return end -- Nothing to save
+local function save(player)
+	local data = cache[player]
+	if not data or broken[player] then return end
 
-	-- Write to DataStore
-	local success, err = pcall(function()
-		store:SetAsync(tostring(player.UserId), data)
+	local ok, err = pcall(store.UpdateAsync, store, key(player), function()
+		return data
 	end)
-    -- Print message if data sucessfully saves
-	if success then
-		print("[DataStore] Saved data for " .. player.Name)
-	else
-		-- Warning if data fails to save
-		warn("[DataStore] Failed to save for " .. player.Name .. ": " .. tostring(err))
+	if not ok then
+		warn("save failed for " .. player.Name .. ": " .. tostring(err))
 	end
 end
 
--- Public API table, returned at the bottom
 local DataStore = {}
 
--- Returns nil if the player isn't loaded yet
-function DataStore.Get(player, key)
-	local data = cache[player.UserId]
-	return data and data[key]
+function DataStore.Get(player, k)
+	local data = cache[player]
+	return data and data[k]
 end
 
--- Does nothing if the player has no cache entry
-function DataStore.Set(player, key, value)
-	local data = cache[player.UserId]
-	if data then
-		data[key] = value
+function DataStore.Set(player, k, value)
+	local data = cache[player]
+	if data then data[k] = value end
+end
+
+function DataStore.Increment(player, k, amount)
+	local v = DataStore.Get(player, k)
+	if type(v) == "number" then
+		DataStore.Set(player, k, v + (amount or 1))
 	end
 end
 
--- Only works on number values
-function DataStore.Increment(player, key, amount)
-	local current = DataStore.Get(player, key)
-	if type(current) == "number" then
-		DataStore.Set(player, key, current + (amount or 1)) -- Defaults to +1 if no amount given
-	end
-end
+DataStore.Save = save
 
--- Exposed so other scripts can trigger a manual save if needed
-function DataStore.Save(player)
-	saveData(player)
+Players.PlayerAdded:Connect(load)
+for _, p in Players:GetPlayers() do
+	task.spawn(load, p)
 end
-
--- Load data when the player joins
-Players.PlayerAdded:Connect(loadData)
 
 Players.PlayerRemoving:Connect(function(player)
-	saveData(player)
-	cache[player.UserId] = nil -- Clean up
+	save(player)
+	cache[player] = nil
+	broken[player] = nil
 end)
 
--- Catches a server shutdown so no data is lost on close
+-- the server gets about 30 seconds on shutdown, so save everyone at once instead of one by one
 game:BindToClose(function()
-	for _, player in ipairs(Players:GetPlayers()) do
-		saveData(player)
+	local left = #Players:GetPlayers()
+	for _, p in Players:GetPlayers() do
+		task.spawn(function()
+			save(p)
+			left -= 1
+		end)
+	end
+	while left > 0 do
+		task.wait()
+	end
+end)
+
+-- autosave so a crash only loses a few minutes
+task.spawn(function()
+	while true do
+		task.wait(180)
+		for _, p in Players:GetPlayers() do
+			task.spawn(save, p)
+		end
 	end
 end)
 

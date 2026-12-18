@@ -2,65 +2,33 @@ local Players = game:GetService("Players")
 local TextChatService = game:GetService("TextChatService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local CommandEvent  = ReplicatedStorage:WaitForChild("CommandEvent")
-local ResponseEvent = ReplicatedStorage:WaitForChild("ResponseEvent")
-
 local player = Players.LocalPlayer
+local CommandEvent = ReplicatedStorage:WaitForChild("CommandEvent")
+local ResponseEvent = ReplicatedStorage:WaitForChild("ResponseEvent")
+local channels = TextChatService:WaitForChild("TextChannels")
 
--- Intercept outgoing messages to check for commands
-TextChatService.OnIncomingMessage = function(message)
-	local properties = Instance.new("TextChatMessageProperties")
-	return properties
-end
+local COMMANDS = { kick = true, ban = true, unban = true }
 
--- Listen for chat messages from the player
-local TextChannel = TextChatService:WaitForChild("TextChannels"):WaitForChild("RBXGeneral")
-
-TextChannel.OnIncomingMessage = function(message)
-	local properties = Instance.new("TextChatMessageProperties")
-
-	-- Only process messages from that player
+-- /kick <player> <reason>, /ban <player> <time> <reason>, /unban <userId>
+channels:WaitForChild("RBXGeneral").OnIncomingMessage = function(message)
+	local props = Instance.new("TextChatMessageProperties")
 	if not message.TextSource or message.TextSource.UserId ~= player.UserId then
-		return properties
+		return props
 	end
 
-	local text = message.Text:lower()
-
-	-- parse /kick <user> <reason>
-	if text:sub(1, 5) == "/kick" then
+	local command, rest = message.Text:match("^/(%a+)%s*(.*)$")
+	command = command and command:lower()
+	if command and COMMANDS[command] then
 		local args = {}
-		for word in message.Text:sub(7):gmatch("%S+") do
+		for word in rest:gmatch("%S+") do
 			table.insert(args, word)
 		end
-		CommandEvent:FireServer("kick", args)
-		properties.Text = ""
+		CommandEvent:FireServer(command, args)
+		props.Text = ""
 	end
-
-	-- parse /ban <user> <time> <reason>
-	if text:sub(1, 4) == "/ban" and text:sub(1, 6) ~= "/unban" then
-		local args = {}
-		for word in message.Text:sub(6):gmatch("%S+") do
-			table.insert(args, word)
-		end
-		CommandEvent:FireServer("ban", args)
-		properties.Text = ""
-	end
-
-	-- Parse /unban <userId>
-	if text:sub(1, 6) == "/unban" then
-		local args = {}
-		for word in message.Text:sub(8):gmatch("%S+") do
-			table.insert(args, word)
-		end
-		CommandEvent:FireServer("unban", args)
-		properties.Text = ""
-	end
-
-	return properties
+	return props
 end
 
--- Show server feedback messages to the player
-ResponseEvent.OnClientEvent:Connect(function(msg)
-	local systemChannel = TextChatService:WaitForChild("TextChannels"):WaitForChild("RBXSystem")
-	systemChannel:DisplaySystemMessage(msg)
+ResponseEvent.OnClientEvent:Connect(function(text)
+	channels:WaitForChild("RBXSystem"):DisplaySystemMessage(text)
 end)

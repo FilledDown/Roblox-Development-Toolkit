@@ -43,5 +43,6 @@ Raise `MinFallDistance` in the `CONFIG` table.
 
 ## Notes
 - Damage is based on landing velocity, not height. This means falling through the air for longer will hurt me.
+- Both values are the falling speed in studs per second when you land, tracked the whole way down.
 - Instant kill value is controlled by `MaxFallDistance`
 - Does not set `Humanoid.Health` to a fixed value, so low HP players can still be finished off by a smaller fall

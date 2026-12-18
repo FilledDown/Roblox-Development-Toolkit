@@ -1,29 +1,49 @@
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 
--- Config. Change these values to your liking
 local CONFIG = {
-	MaxFallDistance = 100, -- Velocity at which the player dies instantly
-	MinFallDistance = 40,  -- Minimum velocity before any damage is dealt
+	MinFallDistance = 60, -- landing slower than this (studs/sec) doesn't hurt
+	MaxFallDistance = 140, -- landing this fast or faster kills
 }
 
-Players.PlayerAdded:Connect(function(player)
-	player.CharacterAdded:Connect(function(character)
-		local humanoid = character:WaitForChild("Humanoid")
-		local rootPart = character:WaitForChild("HumanoidRootPart")
+-- by the time Landed fires the character has already stopped, so the speed has to be
+-- tracked on the way down
+local function watch(character)
+	local humanoid = character:WaitForChild("Humanoid")
+	local root = character:WaitForChild("HumanoidRootPart")
+	local fastest = 0
 
-		humanoid.StateChanged:Connect(function(_, newState)
-			-- Flip velocity to a positive number (makes it easy to work with)
-			local velocity = rootPart.Velocity.Y * -1
-
-			if newState == Enum.HumanoidStateType.Landed then
-				if velocity > CONFIG.MaxFallDistance then
-					-- Instantly kills the player if velocity is over the max
-					humanoid.Health = 0
-				elseif velocity > CONFIG.MinFallDistance then
-					-- Deals partial damage if somewhere in between
-					humanoid.Health -= velocity / 4
-				end
-			end
-		end)
+	local fall = RunService.Heartbeat:Connect(function()
+		if humanoid:GetState() == Enum.HumanoidStateType.Freefall then
+			fastest = math.max(fastest, -root.AssemblyLinearVelocity.Y)
+		end
 	end)
-end)
+
+	humanoid.StateChanged:Connect(function(_, state)
+		if state ~= Enum.HumanoidStateType.Landed then return end
+
+		if fastest >= CONFIG.MaxFallDistance then
+			humanoid.Health = 0
+		elseif fastest > CONFIG.MinFallDistance then
+			local t = (fastest - CONFIG.MinFallDistance) / (CONFIG.MaxFallDistance - CONFIG.MinFallDistance)
+			humanoid:TakeDamage(t * humanoid.MaxHealth)
+		end
+		fastest = 0
+	end)
+
+	humanoid.Died:Connect(function()
+		fall:Disconnect()
+	end)
+end
+
+local function onPlayer(player)
+	player.CharacterAdded:Connect(watch)
+	if player.Character then
+		watch(player.Character)
+	end
+end
+
+Players.PlayerAdded:Connect(onPlayer)
+for _, player in Players:GetPlayers() do
+	onPlayer(player)
+end

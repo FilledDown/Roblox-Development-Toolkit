@@ -43,7 +43,14 @@ RegenDelay = 0.5
 ```
 
 **Adding a UI stamina bar:**
-In the script, uncomment the `staminaBar` line and link it to your UI element. The value `stamina / CONFIG.MaxStamina` gives you a 0–1 percentage you can apply to a frame's size.
+The script keeps the current stamina in a `Stamina` attribute on the player, so any UI can show it:
+
+```lua
+local player = game.Players.LocalPlayer
+player:GetAttributeChangedSignal("Stamina"):Connect(function()
+	bar.Size = UDim2.fromScale(player:GetAttribute("Stamina") / player:GetAttribute("MaxStamina"), 1)
+end)
+```
 
 ---
 

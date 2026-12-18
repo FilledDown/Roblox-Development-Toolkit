@@ -24,7 +24,7 @@ Authorized players type `/give <player> <item>` in chat. The client script detec
 
 ```lua
 local AUTHORIZED = {
-	1234567890,
+	[8599316688] = true,
 }
 ```
 

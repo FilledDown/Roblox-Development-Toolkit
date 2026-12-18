@@ -88,4 +88,6 @@ The key you're incrementing must be a number in `DEFAULT_DATA`. Calling `Increme
 ## Notes
 
 - Change `"PlayerData_v1"` to `"PlayerData_v2"` to wipe all data on a new release
+- If a load fails three times the player gets kicked with a "rejoin" message instead of playing on empty data. Playing on defaults would save them over the real save.
+- Everyone autosaves every 3 minutes, and saves on shutdown run in parallel so they finish inside the 30 second limit.
 - `Set` and `Increment` do not auto-save — call `Save()` after anything important
