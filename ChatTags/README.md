@@ -13,13 +13,13 @@ This system uses Roblox's `TextChatService` and `OnIncomingMessage` to prepend a
 ## Setup
 
 1. Place `ChatTags.lua` in `StarterPlayerScripts` as a `LocalScript`
-2. Add player UserIds to the correct role in the `ROLES` table:
+2. Add player UserIds to `ROLES` with the tag they should get:
 
 ```lua
 local ROLES = {
-	Owners = { 123456789 },  -- your UserId here
-	Admins = { 987654321 }, -- or here
-	Mods   = { 111222333, 444555666 }, -- or here
+	[8599316688] = "Owner",
+	[123456789] = "Admin",
+	[987654321] = "Mod",
 }
 ```
 

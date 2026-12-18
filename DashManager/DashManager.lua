@@ -1,57 +1,39 @@
+local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
-local Players          = game:GetService("Players")
 
-local player    = Players.LocalPlayer
-local character = player.Character or player.CharacterAdded:Wait()
-local humanoid  = character:WaitForChild("Humanoid")
-local camera    = workspace.CurrentCamera
-
--- CONFIG. Adjust these settings to your liking:
 local CONFIG = {
-	DashPower    = 80,   -- How far/fast the dash launches the player
-	Cooldown     = 1,    -- Amount of econds before the player can dash again
-	DashKey      = Enum.KeyCode.Q, -- Keybind for dashing
+	DashPower = 80,
+	Cooldown = 1,
+	DashKey = Enum.KeyCode.Q,
 }
 
-local onCooldown = false
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local lastDash = 0
 
 local function dash()
-	if onCooldown then return end
-	if humanoid.Health <= 0 then return end
+	if os.clock() - lastDash < CONFIG.Cooldown then return end
 
-	local rootPart = character:FindFirstChild("HumanoidRootPart")
-	if not rootPart then return end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not root or humanoid.Health <= 0 then return end
 
-	onCooldown = true
-
-	-- Use move direction if moving
-	local direction = humanoid.MoveDirection
-	if direction.Magnitude < 0.1 then
-		direction = camera.CFrame.LookVector
+	-- dash where you're walking, or where the camera faces if you're standing still
+	local dir = humanoid.MoveDirection
+	if dir.Magnitude < 0.1 then
+		dir = camera.CFrame.LookVector
 	end
-	direction = Vector3.new(direction.X, 0, direction.Z).Unit
+	dir = Vector3.new(dir.X, 0, dir.Z)
+	if dir.Magnitude < 0.01 then return end
+	dir = dir.Unit
 
-	-- Apply the dash
-	rootPart.AssemblyLinearVelocity = Vector3.new(
-		direction.X * CONFIG.DashPower,
-		rootPart.AssemblyLinearVelocity.Y, 
-		direction.Z * CONFIG.DashPower
-	)
-
-	task.wait(CONFIG.Cooldown)
-	onCooldown = false
+	lastDash = os.clock()
+	root.AssemblyLinearVelocity = Vector3.new(dir.X * CONFIG.DashPower, root.AssemblyLinearVelocity.Y, dir.Z * CONFIG.DashPower)
 end
 
-UserInputService.InputBegan:Connect(function(input, gameProcessed)
-	if gameProcessed then return end
-	if input.KeyCode == CONFIG.DashKey then
+UserInputService.InputBegan:Connect(function(input, typing)
+	if not typing and input.KeyCode == CONFIG.DashKey then
 		dash()
 	end
-end)
-
--- Reconnect on respawn
-player.CharacterAdded:Connect(function(newCharacter)
-	character  = newCharacter
-	humanoid   = newCharacter:WaitForChild("Humanoid")
-	onCooldown = false
 end)

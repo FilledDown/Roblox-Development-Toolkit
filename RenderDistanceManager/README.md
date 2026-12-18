@@ -1,26 +1,28 @@
-# RenderDistance
+# RenderDistanceManager
 
-Hides parts and models that are beyond a certain distance from the player. Runs client side so each player manages their own view.
+Hides parts that are far away from the player, on that player's screen only.
 
 ---
 
 ## Overview
 
-Every `CheckInterval` seconds, the script measures the distance from the player's `HumanoidRootPart` to every managed part in the workspace. Parts beyond `RenderDistance` studs are hidden, and parts within range are shown. Character parts for all players are excluded.
+Tag the parts or models you want managed with `Cullable`. Every half second the script checks how far each tagged part is from your character and hides it if it's past the render distance. It uses `LocalTransparencyModifier`, so the part's real `Transparency` is never touched and nobody else's screen changes.
+
+For streaming a whole map, turn on `Workspace.StreamingEnabled` instead. This script is for extra things you want gone sooner, like decorations, foliage and props.
 
 ---
 
 ## Setup
 
-1. Place `RenderDistance.lua` in the `StarterPlayerScripts` as a `LocalScript`.
-2. Adjust `CONFIG` settings at the top:
+1. Put `RenderDistanceManager.lua` in `StarterPlayerScripts` as a `LocalScript`.
+2. Tag your parts or models with `Cullable` (Tag Editor in the Model tab works).
+3. Change the settings if you want:
 
 ```lua
 local CONFIG = {
-	RenderDistance = 300,   -- Studs before parts are hidden
-	CheckInterval  = 0.5,   -- Seconds between checks
-	FadeEnabled    = true,  -- Fade in/out instead of popping
-	FadeTime       = 0.3,   -- Fade duration in seconds
+	Distance = 300, -- studs
+	Every = 0.5, -- seconds between checks
+	Tag = "Cullable",
 }
 ```
 
@@ -28,36 +30,25 @@ local CONFIG = {
 
 ## Examples
 
+Tag a whole model and everything inside it gets managed:
+
 ```lua
--- Tight render distance
-RenderDistance = 80
-FadeEnabled    = true
-
--- Instant pop
-RenderDistance = 600
-FadeEnabled    = false
-
--- Frequent checks for fast players
-CheckInterval  = 0.1
+game:GetService("CollectionService"):AddTag(workspace.Trees, "Cullable")
 ```
 
 ---
 
 ## Troubleshooting
 
-**Parts are flickering** - 
-Increase `CheckInterval`. Flickering usually means the part is right on the edge of the render distance and toggling every frame.
+**Nothing disappears**
+Make sure the part or one of its ancestors has the `Cullable` tag.
 
-**Player characters are disappearing** - 
-The script excludes character parts automatically. If it's still happening, make sure the characters are properly parented under `Players` and not directly in `Workspace` as a custom setup.
-
-**Performance is poor in large maps** - 
-Increase `CheckInterval` to reduce how often checks run, or increase `RenderDistance` so fewer parts are toggling.
+**Parts flicker at the edge**
+You're standing right on the line. Raise `Distance` a little.
 
 ---
 
 ## Notes
 
-- Script runs client-side. each player has their own render distance.
-- Uses squared distance comparison to avoid expensive `math.sqrt` calls every frame.
-- Parts are hidden visually only. They still exist physically and can still collide.
+- Only tagged parts are checked, so it stays cheap even on big maps.
+- Parts added later with the tag are picked up automatically.

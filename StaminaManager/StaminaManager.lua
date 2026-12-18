@@ -2,62 +2,53 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
--- CONFIG. Change the values to your liking.
 local CONFIG = {
-	WalkSpeed    = 16,  -- default movement speed
-	SprintSpeed  = 28,  -- speed while sprinting
-	MaxStamina   = 100, -- max stamina
-	DrainRate    = 20,  -- stamina lost per second while sprinting
-	RegenRate    = 10,  -- stamina regained per second while not sprinting
-	RegenDelay   = 1,   -- seconds after stopping sprint before regen kicks in
+	WalkSpeed = 16,
+	SprintSpeed = 28,
+	MaxStamina = 100,
+	DrainRate = 20, -- per second while sprinting
+	RegenRate = 10, -- per second while not
+	RegenDelay = 1, -- seconds after you stop before it starts coming back
 }
 
 local player = Players.LocalPlayer
-local character = player.Character or player.CharacterAdded:Wait()
-local humanoid = character:WaitForChild("Humanoid")
-
--- Stamina starts full
 local stamina = CONFIG.MaxStamina
-local isSprinting = false
-local regenTimer = 0 
+local rested = 0
+local tired = false
 
--- Uncomment if you have a UI bar to work with
--- Local staminaBar = player.PlayerGui.ScreenGui.StaminaBar.Fill
+-- stamina lives in an attribute so any UI script can show it:
+-- player:GetAttributeChangedSignal("Stamina"):Connect(...)
+player:SetAttribute("Stamina", stamina)
+player:SetAttribute("MaxStamina", CONFIG.MaxStamina)
 
--- Updates the stamina bar on screen
-local function updateStaminaUI()
-	-- Uncomment if you have UI bar to work with.
-	-- StaminaBar.Size = UDim2.new(stamina / CONFIG.MaxStamina, 0, 1, 0)
-end
-
--- This runs every frame
 RunService.Heartbeat:Connect(function(dt)
-	-- Check if shift is being held down
-	local shiftHeld = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or
-		UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then return end
 
-	-- Check if the player is actually walking somewhere
-	local isMoving = humanoid.MoveDirection.Magnitude > 0
+	local shift = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
+	local moving = humanoid.MoveDirection.Magnitude > 0
 
-	if shiftHeld and isMoving and stamina > 0 then
-		-- Player is sprinting, drain stamina and go fast
-		isSprinting = true
-		regenTimer = 0 -- Reset the regen delay timer
+	-- once you run dry you have to let go of shift before sprinting again, otherwise it stutters at 0
+	if not shift then tired = false end
+
+	if shift and moving and stamina > 0 and not tired then
 		humanoid.WalkSpeed = CONFIG.SprintSpeed
 		stamina = math.max(0, stamina - CONFIG.DrainRate * dt)
+		rested = 0
+		if stamina == 0 then tired = true end
 	else
-		-- Player is not sprinting, slow them down and regen stamina
-		isSprinting = false
 		humanoid.WalkSpeed = CONFIG.WalkSpeed
-
-		if regenTimer < CONFIG.RegenDelay then
-			-- Still waiting before regen starts
-			regenTimer = regenTimer + dt
-		else
-			-- When enough time passed, start filling stamina back up
+		rested += dt
+		if rested >= CONFIG.RegenDelay then
 			stamina = math.min(CONFIG.MaxStamina, stamina + CONFIG.RegenRate * dt)
 		end
 	end
 
-	updateStaminaUI()
+	player:SetAttribute("Stamina", math.floor(stamina))
+end)
+
+player.CharacterAdded:Connect(function()
+	stamina = CONFIG.MaxStamina
+	tired = false
 end)
