@@ -148,7 +148,9 @@ task.spawn(function()
 			end
 		end
 		-- closest chunks first, so the ground under you shows up before the horizon
-		table.sort(queue, function(a, b) return a.dist < b.dist end)
+		table.sort(queue, function(a, b)
+			return a.dist < b.dist
+		end)
 		task.wait(0.5)
 	end
 end)
@@ -167,7 +169,9 @@ end)
 if CONFIG.Weather then
 	task.spawn(function()
 		local names = {}
-		for name in WEATHER do table.insert(names, name) end
+		for name in WEATHER do
+			table.insert(names, name)
+		end
 		while true do
 			local name = names[math.random(#names)]
 			TweenService:Create(Lighting, TweenInfo.new(10), WEATHER[name]):Play()
