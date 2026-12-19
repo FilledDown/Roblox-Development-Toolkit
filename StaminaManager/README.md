@@ -2,13 +2,9 @@
 
 Sprint system with stamina. Hold shift to sprint. Stamina drains while sprinting and regenerates when you stop.
 
----
-
 ## Overview
 
 While the player holds shift and is moving, the players stamina drains and speed increases. When shift is released or the stamina hits zero, the player returns to the default walk speed. Stamina waits a short delay before regenerating, then fills back up over time.
-
----
 
 ## Setup
 
@@ -25,8 +21,6 @@ local CONFIG = {
 	RegenDelay   = 1,   -- seconds after stopping sprint before regen kicks in
 }
 ```
-
----
 
 ## Examples
 
@@ -52,8 +46,6 @@ player:GetAttributeChangedSignal("Stamina"):Connect(function()
 end)
 ```
 
----
-
 ## Troubleshooting
 
 **Player sprints forever and stamina never drains**
@@ -64,8 +56,6 @@ This can happen if the character respawns while sprinting. Since the script is i
 
 **Stamina regenerates too fast or too slow**
 Adjust `RegenRate` and `RegenDelay` in the `CONFIG` table. Increasing `RegenDelay` makes the player wait longer before any regen starts.
-
----
 
 ## Notes
 

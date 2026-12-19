@@ -2,13 +2,9 @@
 
 Infinite terrain generation. Chunks load around players and unload when out of range. This system is compatible with biomes, weather, and objects. They are all defined in simple tables you can extend without touching the main logic.
 
----
-
 ## Overview
 
 The world is split into chunks, kinda like minecraft. As players move, nearby chunks generate using `Terrain:FillBlock` for true Roblox terrain. Height is determined by two layers of Perlin noise for a natural feel. The height at each point picks a biome which sets the terrain material. Water fills any area below the water level. Weather cycles randomly on a timer by adjusting `Lighting` properties. Objects can be dropped into the `OBJECTS` table and will spawn on surfaces automatically.
-
----
 
 ## Setup
 
@@ -28,8 +24,6 @@ local CONFIG = {
 }
 ```
 
----
-
 ## Adding Biomes
 
 Add a new entry to the `BIOMES` table. Biomes are selected by height. The last one whose `MinHeight` the terrain clears wins
@@ -42,8 +36,6 @@ Add a new entry to the `BIOMES` table. Biomes are selected by height. The last o
 	Color     = Color3.fromRGB(210, 180, 100),
 },
 ```
-
----
 
 ## Adding Weather
 
@@ -61,8 +53,6 @@ Add a new entry to the `WEATHER` table. The `Apply` function runs when this weat
 	end,
 },
 ```
-
----
 
 ## Adding Objects
 
@@ -84,8 +74,6 @@ Add a new entry to the `OBJECTS` table. The `Spawn` function receives the world 
 },
 ```
 
----
-
 ## Troubleshooting
 
 **Game is lagging** - 
@@ -99,8 +87,6 @@ Set `MinHeight` on the object above `CONFIG.WaterLevel`. Example: `MinHeight = C
 
 **Same world every run** - 
 Change `Seed` to `math.random(1, 999999)`.
-
----
 
 ## Notes
 

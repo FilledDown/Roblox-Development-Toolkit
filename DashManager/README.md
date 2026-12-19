@@ -2,13 +2,9 @@
 
 Press Q to dash in the direction you're moving.
 
----
-
 ## Overview
 
 On Q press (or any button), the script reads the player's current move direction and applies a burst of horizontal velocity to the `HumanoidRootPart`. A cooldown prevents spamming. Everything can be tweaked in `CONFIG`.
-
----
 
 ## Setup
 
@@ -22,8 +18,6 @@ local CONFIG = {
 	DashKey   = Enum.KeyCode.Q,  -- Change to any key
 }
 ```
-
----
 
 ## Examples
 
@@ -40,8 +34,6 @@ Cooldown  = 2
 DashKey = Enum.KeyCode.E
 ```
 
----
-
 ## Troubleshooting
 
 **Dash isn't firing** - 
@@ -52,8 +44,6 @@ The script uses `humanoid.MoveDirection` which follows WASD input. If you're not
 
 **Dash feels too short or too long** - 
 Increase or decrease `DashPower`.
-
----
 
 ## Notes
 
