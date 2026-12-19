@@ -2,13 +2,9 @@
 
 Lets the player jump a second time while in the air.
 
----
-
 ## Overview
 
 System racks the player's `HumanoidState` to know when they are airborne. Once in freefall mode, a second space bar press applies an upward velocity to the `Player` for the second jump. Landing or touching the ground resets the double jump.
-
----
 
 ## Setup
 
@@ -21,8 +17,6 @@ local CONFIG = {
 }
 ```
 
----
-
 ## Examples
 
 ```lua
@@ -32,8 +26,6 @@ DoubleJumpPower = 35
 -- Aggressive jump
 DoubleJumpPower = 80
 ```
-
----
 
 ## Troubleshooting
 
@@ -45,8 +37,6 @@ The `hasDoubleJumped` flag prevents this. If it's happening, check nothing else 
 
 **Double jump feels too weak or too strong** - 
 Adjust `DoubleJumpPower` variable in the `CONFIG` taboe. The default of `50` matches roughly the height of the normal Roblox jump height.
-
----
 
 ## Notes
 

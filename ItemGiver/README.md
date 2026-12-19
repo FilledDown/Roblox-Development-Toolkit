@@ -2,13 +2,9 @@
 
 Give tools from `ServerStorage` to any player's backpack using a chat command.
 
----
-
 ## Overview
 
 Authorized players type `/give <player> <item>` in chat. The client script detects the command and fires it to the server. The server identifies and validates the sender, finds the player, clones the tool from `ServerStorage`, and drops it into their `Backpack` / `Inventory`.
-
----
 
 ## Setup
 
@@ -30,8 +26,6 @@ local AUTHORIZED = {
 
 5. Place your tools inside `ServerStorage`. The item name in the command must match the tool's name exactly.
 
----
-
 ## Usage
 
 ```
@@ -39,8 +33,6 @@ local AUTHORIZED = {
 /give PlayerName Fireball
 /give Fourqua Knife
 ```
-
----
 
 ## Troubleshooting
 
@@ -55,8 +47,6 @@ Check that both `RemoteEvent` objects exist in `ReplicatedStorage` named `GiveCo
 
 **Unauthorized message even though it's me** - 
 Double check your UserId in the `AUTHORIZED` table. `roblox.com/users/USERNAME/profile`.
-
----
 
 ## Notes
 

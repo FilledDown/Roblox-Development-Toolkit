@@ -2,13 +2,9 @@
 
 Obby style checkpoints that save. Players respawn on the furthest stage they've reached, even after leaving and coming back.
 
----
-
 ## Overview
 
 Every checkpoint part has a `Checkpoint` tag and a `Stage` number. Touching the next stage unlocks it, shows it on the leaderboard, and moves your respawn point there. The stage is saved to a DataStore when you leave.
-
----
 
 ## Setup
 
@@ -25,8 +21,6 @@ local CONFIG = {
 }
 ```
 
----
-
 ## Examples
 
 Set up checkpoints from a script instead of by hand:
@@ -39,8 +33,6 @@ for i, part in workspace.Stages:GetChildren() do
 end
 ```
 
----
-
 ## Troubleshooting
 
 **Touching a checkpoint does nothing**
@@ -48,8 +40,6 @@ Check the `Stage` attribute is a number, not a string. The output warns about ta
 
 **Stage resets when I rejoin in Studio**
 DataStores need API access turned on in Studio, or test in a live server.
-
----
 
 ## Notes
 

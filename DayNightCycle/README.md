@@ -2,13 +2,9 @@
 
 Cycles through day and night on a tweakable timer.
 
----
-
 ## Overview
 
 Runs server side on every frame using `Heartbeat`. Increments `Lighting` clock based on how much real time has passed, scaled to your configured day length. The cycle loops continuously and all players see the same time in sync.
-
----
 
 ## Setup
 
@@ -21,8 +17,6 @@ local CONFIG = {
 	StartTime = 8,   -- hour the server starts at (0-24 hours)
 }
 ```
-
----
 
 ## Examples
 
@@ -40,8 +34,6 @@ StartTime = 0
 StartTime = 18
 ```
 
----
-
 ## Troubleshooting
 
 **Time isn't changing** - 
@@ -52,8 +44,6 @@ Roblox's default sky handles lighting automatically. If you have a custom `Sky` 
 
 **Cycle is too fast or too slow** - 
 Increase `DayLength` to slow it down, decrease it to speed it up.
-
----
 
 ## Notes
 

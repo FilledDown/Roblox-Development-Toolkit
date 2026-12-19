@@ -2,13 +2,9 @@
 
 Creates and manages player leaderstats with complete datastore.
 
----
-
 ## Overview
 
 When a player joins, the script loads their saved stats from the DataStore and creates a `leaderstats` folder under their `Player` object. Roblox picks this up and displays it on Roblox's built in leaderboard. Any change to a leaderstat is synced back to the cache instantly, and saved to the DataStore on leave or server shutdown.
-
----
 
 ## Setup
 
@@ -23,8 +19,6 @@ local STATS = {
 	Deaths = 0,
 }
 ```
-
----
 
 ## Examples
 
@@ -48,8 +42,6 @@ LeaderstatsManager.Set(player, "Deaths", 0)
 LeaderstatsManager.Save(player)
 ```
 
----
-
 ## Troubleshooting
 
 **Leaderstats aren't showing on the leaderboard** - 
@@ -63,8 +55,6 @@ Add it to the `STATS` table with a default value. The merge logic will fill it i
 
 **Stats reset to 0 every time** - 
 The DataStore name may have changed. Make sure `"LeaderstatsData_v1"` hasn't been edited unintentionally.
-
----
 
 ## Notes
 

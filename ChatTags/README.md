@@ -2,13 +2,9 @@
 
 Displays rank tags in chat for Owners, Admins, and Mods. Tags appear before the player's name whenever they send a message in the roblox chat.
 
----
-
 ## Overview
 
 This system uses Roblox's `TextChatService` and `OnIncomingMessage` to prepend a colored tag to match players' chat messages. This runs on the client since `OnIncomingMessage` is client- ide only. Role checks are done by `UserId`. Roblox's `LegacyChatService` got removed in mid 2025 which is why this system uses `TextChatService` rather than `LegacyChatService`.
-
----
 
 ## Setup
 
@@ -25,8 +21,6 @@ local ROLES = {
 
 To find a UserId, go to `roblox.com/users/USERNAME/profile`. The big string of numbers is the user ID
 
----
-
 ## Examples
 
 ```lua
@@ -40,8 +34,6 @@ Owner = { Text = "[Owner]", Color = Color3.fromRGB(255, 215, 0)   },
 Mod   = { Text = "[Mod]",   Color = Color3.fromRGB(100, 180, 255) },
 ```
 
----
-
 ## Troubleshooting
 
 **The tags aren't showing** - 
@@ -52,8 +44,6 @@ You placed it in `ServerScriptService`. move it to `StarterPlayer` -> `StarterPl
 
 **Tag shows for the wrong player** - 
 Check the UserId. Print `player.UserId` in the output when that player joins to verify.
-
----
 
 ## Notes
 

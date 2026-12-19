@@ -2,13 +2,9 @@
 
 A simple HUD health bar with health numbers. Shifts from green to red as health drops.
 
----
-
 ## Overview
 
 Builds a `ScreenGui` in the player's `PlayerGui` at runtime. The fill bar animates smoothly using `TweenService` and lerps between green and red based on health percentage. The health number updates every time health changes.
-
----
 
 ## Setup
 
@@ -24,8 +20,6 @@ local CONFIG = {
 }
 ```
 
----
-
 ## Examples
 
 ```lua
@@ -38,8 +32,6 @@ HealthyColor = Color3.fromRGB(60, 140, 255)
 LowColor     = Color3.fromRGB(180, 40, 200)
 ```
 
----
-
 ## Troubleshooting
 
 **Bar isn't showing** - 
@@ -50,8 +42,6 @@ Roblox has a default health bar built in. Go to `StarterGui` and delete or disab
 
 **Bar doesn't reset on respawn** - 
 The script reconnects automatically on `CharacterAdded`. Make sure `ResetOnSpawn` hasn't been changed somewhere else.
-
----
 
 ## Notes
 
