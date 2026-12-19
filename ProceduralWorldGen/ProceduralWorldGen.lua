@@ -51,7 +51,6 @@ local OBJECTS = {
 }
 
 local loaded = {}
-local queued = {}
 local queue = {}
 local folder = Instance.new("Folder")
 folder.Name = "GeneratedChunks"
