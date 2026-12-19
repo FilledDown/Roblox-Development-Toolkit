@@ -1,0 +1,15 @@
+name: lint
+
+on: [push, pull_request]
+
+jobs:
+  selene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install selene
+        run: |
+          curl -sSL https://github.com/Kampfkarren/selene/releases/download/0.33.0/selene-0.33.0-linux.zip -o selene.zip
+          unzip -q selene.zip
+          chmod +x selene
+      - run: ./selene .
