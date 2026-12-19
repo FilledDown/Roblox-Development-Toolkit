@@ -120,4 +120,8 @@ At least one fix to a certain problem.
 Edge cases, limitations, or anything else worth knowing.
 ```
 
+Stuck setting something up? Ask in [Discussions](https://github.com/FilledDown/Roblox-Development-Toolkit/discussions).
+
+If a script saved you some time, a star helps other devs find this.
+
 *Open to contributions*
