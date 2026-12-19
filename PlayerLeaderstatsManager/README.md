@@ -2,12 +2,10 @@
 
 Creates and manages player leaderstats with complete datastore.
 
-## Overview
-
+### overview
 When a player joins, the script loads their saved stats from the DataStore and creates a `leaderstats` folder under their `Player` object. Roblox picks this up and displays it on Roblox's built in leaderboard. Any change to a leaderstat is synced back to the cache instantly, and saved to the DataStore on leave or server shutdown.
 
-## Setup
-
+### setup
 1. Enable **Studio Access to API Services** under the `Security` tab in `Game Settings`
 2. Place `PlayerLeaderstatsManager.lua` in `ServerScriptService` as a `Module Script`
 3. Edit the `STATS` table at the top to define your leaderboard stats:
@@ -20,8 +18,7 @@ local STATS = {
 }
 ```
 
-## Examples
-
+### examples
 ```lua
 local LeaderstatsManager = require(game.ServerScriptService.PlayerLeaderstatsManager)
 
@@ -42,8 +39,7 @@ LeaderstatsManager.Set(player, "Deaths", 0)
 LeaderstatsManager.Save(player)
 ```
 
-## Troubleshooting
-
+### troubleshooting
 **Leaderstats aren't showing on the leaderboard** - 
 Make sure the folder is named exactly `leaderstats`. Roblox is case sensitive about this.
 
@@ -56,8 +52,7 @@ Add it to the `STATS` table with a default value. The merge logic will fill it i
 **Stats reset to 0 every time** - 
 The DataStore name may have changed. Make sure `"LeaderstatsData_v1"` hasn't been edited unintentionally.
 
-## Notes
-
+### notes
 - The stats update on the leaderboard when using `Set` or `Increment`
 - Change `"LeaderstatsData_v1"` to `"LeaderstatsData_v2"` to wipe all stat data and create a new set.
 - Only `IntValue` is used. stats must be whole numbers (Integers)

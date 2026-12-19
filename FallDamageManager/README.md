@@ -1,14 +1,14 @@
 # FallDamageManager
 Fall damage system for Roblox. The faster a player is falling when they land, the more damage they take.
 
-## Overview
+### overview
 This fall damage system tracks the player's downward velocity on landing and applies certain amount of damage based on how fast they were falling. Only falls past a set threshold will damage the player. Tweaks and Tunes can be done in the `CONFIG` table.
 
-## Setup
+### setup
 1. Place the `FallDamageManager.lua` script in the `ServerScriptService` as a `Script`
 2. Configure `MinFallDistance` and `MaxFallDistance` in the `CONFIG` table to fit your game's preferences and likings.
 
-## Examples
+### examples
 Intense FPS game
 ```lua
 MinFallDistance = 25
@@ -21,7 +21,7 @@ MinFallDistance = 50
 MaxFallDistance = 120
 ```
 
-## Troubleshooting
+### troubleshooting
 **Fall damage isn't triggering** - 
 Make sure the script is a `Script` inside the `ServerScriptService` folder
 
@@ -31,7 +31,7 @@ Raise `MinFallDistance` in the `CONFIG` table.
 **Players taking damage from a normal jump** - 
 `MinFallDistance` is too low. Try a value around `40` or higher.
 
-## Notes
+### notes
 - Damage is based on landing velocity, not height. This means falling through the air for longer will hurt me.
 - Both values are the falling speed in studs per second when you land, tracked the whole way down.
 - Instant kill value is controlled by `MaxFallDistance`

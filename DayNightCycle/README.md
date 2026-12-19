@@ -2,12 +2,10 @@
 
 Cycles through day and night on a tweakable timer.
 
-## Overview
-
+### overview
 Runs server side on every frame using `Heartbeat`. Increments `Lighting` clock based on how much real time has passed, scaled to your configured day length. The cycle loops continuously and all players see the same time in sync.
 
-## Setup
-
+### setup
 1. Place `DayNightCycle.lua` in the `ServerScriptService` as a `Script`
 2. Tweak `CONFIG` at the top to your liking:
 
@@ -18,8 +16,7 @@ local CONFIG = {
 }
 ```
 
-## Examples
-
+### examples
 ```lua
 -- Fast cycle
 DayLength = 60
@@ -34,8 +31,7 @@ StartTime = 0
 StartTime = 18
 ```
 
-## Troubleshooting
-
+### troubleshooting
 **Time isn't changing** - 
 Make sure the script is a regular `Script` in `ServerScriptService` (MAKE SURE IT IS **NOT** a `LocalScript`)
 
@@ -45,8 +41,7 @@ Roblox's default sky handles lighting automatically. If you have a custom `Sky` 
 **Cycle is too fast or too slow** - 
 Increase `DayLength` to slow it down, decrease it to speed it up.
 
-## Notes
-
+### notes
 - No dependencies. Paste in the code and it works.
 - All players see the same time since it runs on the server.
 - Works with Roblox's built in atmosphere and sky.

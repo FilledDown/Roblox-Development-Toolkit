@@ -2,12 +2,10 @@
 
 Obby style checkpoints that save. Players respawn on the furthest stage they've reached, even after leaving and coming back.
 
-## Overview
-
+### overview
 Every checkpoint part has a `Checkpoint` tag and a `Stage` number. Touching the next stage unlocks it, shows it on the leaderboard, and moves your respawn point there. The stage is saved to a DataStore when you leave.
 
-## Setup
-
+### setup
 1. Put `Checkpoints.lua` in `ServerScriptService` as a `Script`.
 2. For each checkpoint part:
    - add the tag `Checkpoint`
@@ -21,8 +19,7 @@ local CONFIG = {
 }
 ```
 
-## Examples
-
+### examples
 Set up checkpoints from a script instead of by hand:
 
 ```lua
@@ -33,15 +30,13 @@ for i, part in workspace.Stages:GetChildren() do
 end
 ```
 
-## Troubleshooting
-
+### troubleshooting
 **Touching a checkpoint does nothing**
 Check the `Stage` attribute is a number, not a string. The output warns about tagged parts without one.
 
 **Stage resets when I rejoin in Studio**
 DataStores need API access turned on in Studio, or test in a live server.
 
-## Notes
-
+### notes
 - Works next to `PlayerLeaderstatsManager`. It adds `Stage` to the same leaderstats folder.
 - Dead players can't unlock stages, so you can't fall onto one.

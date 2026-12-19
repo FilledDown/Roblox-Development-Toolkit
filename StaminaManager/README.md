@@ -2,12 +2,10 @@
 
 Sprint system with stamina. Hold shift to sprint. Stamina drains while sprinting and regenerates when you stop.
 
-## Overview
-
+### overview
 While the player holds shift and is moving, the players stamina drains and speed increases. When shift is released or the stamina hits zero, the player returns to the default walk speed. Stamina waits a short delay before regenerating, then fills back up over time.
 
-## Setup
-
+### setup
 1. Place `StaminaManager.lua` in `StarterCharacterScripts`. Must be a `LocalScript`
 2. Adjust the `CONFIG` values to fit your game:
 
@@ -22,8 +20,7 @@ local CONFIG = {
 }
 ```
 
-## Examples
-
+### examples
 ```lua
 -- Fast drain, slow regen
 DrainRate  = 35
@@ -46,8 +43,7 @@ player:GetAttributeChangedSignal("Stamina"):Connect(function()
 end)
 ```
 
-## Troubleshooting
-
+### troubleshooting
 **Player sprints forever and stamina never drains**
 Make sure the script is a `LocalScript` inside `StarterCharacterScripts`. It **CANNOT** be a regular `Script`.
 
@@ -57,8 +53,7 @@ This can happen if the character respawns while sprinting. Since the script is i
 **Stamina regenerates too fast or too slow**
 Adjust `RegenRate` and `RegenDelay` in the `CONFIG` table. Increasing `RegenDelay` makes the player wait longer before any regen starts.
 
-## Notes
-
+### notes
 - Stamina only drains when the player is actually moving. This means holding shift while standing still does nothing
 - Works out of the box with no dependencies
 - UI bar support is included but commented out. To make it work, hook it up to any `Frame` element

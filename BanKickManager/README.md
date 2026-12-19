@@ -2,14 +2,12 @@
 
 Chat based ban and kick system. Authorized players type `/ban`, `/kick` or `/unban` in chat to moderate.
 
-## Overview
-
+### overview
 Two scripts. The client one reads commands out of chat and sends them to the server with a `RemoteEvent`. The server one checks the sender is authorized, checks every argument, then does the work.
 
 Bans use Roblox's built-in `Players:BanAsync`, so a ban applies to every server of your game right away, survives server restarts, and also catches alt accounts. No DataStore needed.
 
-## Setup
-
+### setup
 1. In `ReplicatedStorage`, create two `RemoteEvent` objects named:
    - `CommandEvent`
    - `ResponseEvent`
@@ -28,8 +26,7 @@ local AUTHORIZED = {
 
 5. Publish the game. `BanAsync` doesn't work in an unpublished place.
 
-## Commands
-
+### commands
 | Command | Usage | Example |
 |---|---|---|
 | Kick | `/kick <user> <reason>` | `/kick Fourqua griefing` |
@@ -44,16 +41,14 @@ local AUTHORIZED = {
 
 Names match the start of a username or display name, so `/kick fourq` works.
 
-## Troubleshooting
-
+### troubleshooting
 **"You can't use that command."**
 Your UserId isn't in `AUTHORIZED` in `BanKickManager.lua`.
 
 **Ban failed in Studio**
 `BanAsync` needs a published game. Test kicks in Studio, test bans in a live server.
 
-## Notes
-
+### notes
 - The server never trusts the client. Anything sent through a RemoteEvent is type checked before it's used.
 - You can see and manage every ban in the Creator Dashboard too, under your experience's moderation settings.
 - The ban reason is shown to the banned player. The private reason (who banned them) is only visible to you.

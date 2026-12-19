@@ -2,12 +2,10 @@
 
 Press Q to dash in the direction you're moving.
 
-## Overview
-
+### overview
 On Q press (or any button), the script reads the player's current move direction and applies a burst of horizontal velocity to the `HumanoidRootPart`. A cooldown prevents spamming. Everything can be tweaked in `CONFIG`.
 
-## Setup
-
+### setup
 1. Place `DashManager.lua` in the `StarterCharacterScripts` as a `LocalScript`.
 2. Adjust `CONFIG` at the top:
 
@@ -19,8 +17,7 @@ local CONFIG = {
 }
 ```
 
-## Examples
-
+### examples
 ```lua
 -- Short dash
 DashPower = 50
@@ -34,8 +31,7 @@ Cooldown  = 2
 DashKey = Enum.KeyCode.E
 ```
 
-## Troubleshooting
-
+### troubleshooting
 **Dash isn't firing** - 
 Make sure the script is a `LocalScript` in the `StarterCharacterScripts`. Also check no other script is capturing Q input before this one.
 
@@ -45,7 +41,6 @@ The script uses `humanoid.MoveDirection` which follows WASD input. If you're not
 **Dash feels too short or too long** - 
 Increase or decrease `DashPower`.
 
-## Notes
-
+### notes
 - Drop it in and it works
 - Vertical velocity is preserved so dashing while jumping or falling works naturally

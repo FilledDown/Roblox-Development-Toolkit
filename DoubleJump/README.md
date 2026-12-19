@@ -2,12 +2,10 @@
 
 Lets the player jump a second time while in the air.
 
-## Overview
-
+### overview
 System racks the player's `HumanoidState` to know when they are airborne. Once in freefall mode, a second space bar press applies an upward velocity to the `Player` for the second jump. Landing or touching the ground resets the double jump.
 
-## Setup
-
+### setup
 1. Place `DoubleJump.lua` in the `StarterCharacterScripts` as a `LocalScript`.
 2. Adjust `CONFIG` at the top to your liking:
 
@@ -17,8 +15,7 @@ local CONFIG = {
 }
 ```
 
-## Examples
-
+### examples
 ```lua
 -- Floaty jump
 DoubleJumpPower = 35
@@ -27,8 +24,7 @@ DoubleJumpPower = 35
 DoubleJumpPower = 80
 ```
 
-## Troubleshooting
-
+### troubleshooting
 **Double jump isn't triggering** - 
 Make sure the script is a `LocalScript` inside the `StarterCharacterScripts` folder, not `StarterPlayerScripts`.
 
@@ -38,8 +34,7 @@ The `hasDoubleJumped` flag prevents this. If it's happening, check nothing else 
 **Double jump feels too weak or too strong** - 
 Adjust `DoubleJumpPower` variable in the `CONFIG` taboe. The default of `50` matches roughly the height of the normal Roblox jump height.
 
-## Notes
-
+### notes
 - Drop it in and it works No dependencies.
 - Automatically resets on landing and reconnects on respawn.
 - Only one double jump per "set". Must land before jumping again.

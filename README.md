@@ -2,8 +2,7 @@
 
 > The Roblox Development Toolkit is free scripting documentation repo for passionate roblox _developers_.
 
-## Structure - **Ex**
-
+### structure - **Ex**
 ```
 roblox-development-toolkit/
 │
@@ -78,15 +77,13 @@ roblox-development-toolkit/
 - Some folders may contain multiple **files** and/or **folders**
 - More systems are added regularly. Check back or watch the repo for updates.
 
-## How to Use
-
+### how to Use
 1. Browse the folders and find the system you need.
 2. Read its `README.md`. Each one covers an overview, setup, examples, troubleshooting, and notes.
 3. Copy the `.lua` file into the correct Roblox Studio service.
 4. Adapt the code to fit your game.
 
-## Contributing
-
+### contributing
 Contributions are insisted. Heres how to add a new module or improve an existing one:
 
 1. Fork this repository
@@ -104,19 +101,19 @@ Each module's `README.md` should follow this structure:
 ```
 # Module Name
 
-## Overview
+### overview
 What this module does and when to use it.
 
-## Setup
+### setup
 Where to place the script and any configuration required.
 
-## Examples
+### examples
 At least one working code example.
 
-## Troubleshooting
+### troubleshooting
 At least one fix to a certain problem.
 
-## Notes
+### notes
 Edge cases, limitations, or anything else worth knowing.
 ```
 
